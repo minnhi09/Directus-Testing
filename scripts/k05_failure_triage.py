@@ -63,6 +63,7 @@ def error_summary(content: str) -> str:
 
 
 INT4_MAX = 2147483647
+STRING_FIELD = {"qa_categories": "name", "qa_articles": "title"}
 
 # Bang nguyen nhan (RC). category: PRODUCT, SCHEMA, HARNESS, ENV, UNRESOLVED.
 RC = {
@@ -75,13 +76,16 @@ RC = {
     "RC14": ("PRODUCT", "export=csv voi fields tro toi duong dan khong co that (vi du sections.item:headings.title) -> 500"),
     "RC15": ("PRODUCT", "page x limit vuot gioi han so nguyen 64 bit -> loi DB, tra 500"),
     "RC16": ("PRODUCT", "groupBy co dau ngoac dong dat truoc dau ngoac mo (vi du a)b() -> TypeError, tra 500"),
-    "RC05": ("PRODUCT", "phuong thuc khong ho tro (TRACE) tra 404 thay vi 405 (muc do thap, chua ro la co y)"),
+    "RC05": ("PRODUCT", "phuong thuc khong ho tro (TRACE) tra 404 thay vi 405 (lech chuan HTTP, muc do thap)"),
     "RC06": ("SCHEMA", "schema mo ta 200 nhung Directus tra 204 No Content"),
     "RC07": ("SCHEMA", "schema khong mo ta cac ma loi 4xx ma Directus tra ve (400, 401, 403, 404, 415...)"),
     "RC08": ("SCHEMA", "Content-Type phan hoi khac schema (ping tra text/html; export csv/xml/yaml)"),
     "RC09": ("SCHEMA", "schema phan hoi qua cung: fields chon cot lam doi hinh du lieu, POST tra doi tuong thay vi mang, export=json tra mang tran"),
     "RC10": ("SCHEMA", "request hop le theo schema nhung bi tu choi (rang buoc runtime khong co trong schema: otp rong, thieu refresh_token, multipart...)"),
-    "RC11": ("UNRESOLVED", "du lieu/tham so sai nhung duoc chap nhan (Directus bo qua tham so la, PATCH chi {id}); chua ket luan la loi hay thiet ke"),
+    "RC11": ("HARNESS", "canh bao sai cua cong cu: PATCH chi gui {id} la hop le theo tai lieu API (ke ca luot kem tham so la ma tai lieu khong cam)"),
+    "RC17": ("PRODUCT", "deep=null -> TypeError khi lam sach tham so deep, tra 500"),
+    "RC18": ("PRODUCT", "export=xml khi du lieu xuat chua ky tu XML khong cho phep -> tra 500"),
+    "RC19": ("PRODUCT", "truong chuoi (name, title) nhan gia tri khong phai chuoi va luu thanh chuoi, tra 200"),
     "RC99": ("UNRESOLVED", "chua phan loai duoc"),
 }
 
@@ -163,6 +167,34 @@ def cause_5xx(uri: str, body_text: str) -> str:
             return "RC13"
         if "category" in el and not isinstance(cat, dict) and _bad_id(cat):
             return "RC13"
+    if params.get("deep") == "null":
+        return "RC17"
+    # Editor/Reader khong thay thong diep loi goc: suy tu yeu cau sau khi da loai cac nguyen nhan khac.
+    # Da xac nhan bang cach gui lai voi du lieu co ky tu XML khong cho phep (mat ky tu do thi tra 200).
+    if params.get("export") == "xml":
+        return "RC18"
+    return "RC99"
+
+
+def cause_accepted(uri: str, body_text: str) -> str:
+    """Xac dinh mot luot "du lieu sai nhung duoc chap nhan" la loi cua he thong hay canh bao sai.
+
+    RC19: truong chuoi nhan gia tri khong phai chuoi. RC11: sua mot ban ghi chi gui {id}, tai lieu API
+    cho phep. Truong hop khac tra ve RC99 de xem lai, khong tu coi la canh bao sai.
+    """
+    m = re.search(r"/items/(qa_categories|qa_articles)(/[^/]+)?$", uri.partition("?")[0])
+    if not m:
+        return "RC99"
+    try:
+        data = json.loads(body_text)
+    except ValueError:
+        return "RC99"
+    field = STRING_FIELD[m.group(1)]
+    for el in data if isinstance(data, list) else [data]:
+        if isinstance(el, dict) and el.get(field) is not None and not isinstance(el[field], str):
+            return "RC19"
+    if m.group(2) and isinstance(data, dict) and set(data) == {"id"} and type(data["id"]) is int:
+        return "RC11"
     return "RC99"
 
 
@@ -180,7 +212,7 @@ def classify(ftype: str, status, uri: str, body_text: str) -> str:
     if ftype == "RejectedPositiveData":
         return "RC10"
     if ftype == "AcceptedNegativeData":
-        return "RC11"
+        return cause_accepted(uri, body_text)
     return "RC99"
 
 

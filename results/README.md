@@ -29,7 +29,7 @@ Tên hiển thị `Scenario S1` – `S6`, `Designed P3-…` và `Invariant …` 
 
 ## Mã nguyên nhân
 
-Tệp trong `failures/` dùng mã `RC`, báo cáo dùng mã `L` và `SL`.
+Tệp trong `failures/` dùng mã `RC`, báo cáo dùng mã `L`, `KT` và `SL`.
 
 | Trong tệp | Trong báo cáo | Nguyên nhân |
 |---|---|---|
@@ -42,10 +42,15 @@ Tệp trong `failures/` dùng mã `RC`, báo cáo dùng mã `L` và `SL`.
 | `RC14` | L7 | Xuất CSV với trường không tồn tại |
 | `RC15` | L8 | Số trang nhân số bản ghi mỗi trang vượt giới hạn số |
 | `RC16` | L9 | Tham số `groupBy` đặt dấu `)` trước `(` |
+| `RC17` | L10 | Tham số `deep` có giá trị null |
+| `RC18` | L11 | Xuất XML khi dữ liệu chứa ký tự XML không cho phép |
+| `RC19` | KT1 | Trường chuỗi nhận giá trị sai kiểu |
 | `RC05` | Hành vi mức thấp | `TRACE`, `PUT` nhận 404 thay vì 405 |
 | `RC06` | SL1 | Trả mã 204 trong khi tài liệu ghi 200 |
 | `RC07` | SL2 | Mã lỗi 4xx không được khai báo |
 | `RC08` | SL3 | Kiểu nội dung khác mô tả |
 | `RC09` | SL4 | Mô tả cấu trúc phản hồi quá cứng |
 | `RC10` | SL5 | Yêu cầu đúng theo tài liệu vẫn bị từ chối |
-| `RC11` | Chưa kết luận | Dữ liệu sai theo tài liệu nhưng được chấp nhận |
+| `RC11` | Cảnh báo sai | Công cụ báo hệ thống nhận dữ liệu sai, nhưng yêu cầu sửa chỉ gửi mã bản ghi là hợp lệ |
+
+`RC99` dành cho trường hợp chưa khớp quy tắc nào khi chạy lại; kết quả đang lưu không có trường hợp này. L11 được nhận ra qua yêu cầu `export=xml` không khớp nguyên nhân khác, vì người biên tập không thấy thông báo lỗi gốc; khi gặp `RC18` ở lượt chạy mới nên gửi lại bằng tài khoản quản trị để xem thông báo.

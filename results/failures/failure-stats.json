@@ -290,7 +290,7 @@
     },
     "RC05": {
       "category": "PRODUCT",
-      "description": "phuong thuc khong ho tro (TRACE) tra 404 thay vi 405 (muc do thap, chua ro la co y)",
+      "description": "phuong thuc khong ho tro (TRACE) tra 404 thay vi 405 (lech chuan HTTP, muc do thap)",
       "groups": 30,
       "check_failures": 180,
       "actor_editor": 72,
@@ -342,17 +342,24 @@
       "actor_anonymous": 21
     },
     "RC11": {
-      "category": "UNRESOLVED",
-      "description": "du lieu/tham so sai nhung duoc chap nhan (Directus bo qua tham so la, PATCH chi {id}); chua ket luan la loi hay thiet ke",
-      "groups": 7,
-      "check_failures": 11,
-      "actor_editor": 11
+      "category": "HARNESS",
+      "description": "canh bao sai cua cong cu: PATCH chi gui {id} la hop le theo tai lieu API (ke ca luot kem tham so la ma tai lieu khong cam)",
+      "groups": 6,
+      "check_failures": 10,
+      "actor_editor": 10
+    },
+    "RC19": {
+      "category": "PRODUCT",
+      "description": "truong chuoi (name, title) nhan gia tri khong phai chuoi va luu thanh chuoi, tra 200",
+      "groups": 1,
+      "check_failures": 1,
+      "actor_editor": 1
     }
   },
   "check_failures_by_category": {
     "SCHEMA": 1103,
-    "PRODUCT": 242,
-    "UNRESOLVED": 11
+    "PRODUCT": 243,
+    "HARNESS": 10
   },
   "server_error_interactions": {
     "total": 932,
@@ -366,7 +373,8 @@
       "RC14": 3,
       "RC15": 1,
       "RC16": 1,
-      "RC99": 9
+      "RC17": 1,
+      "RC18": 8
     }
   }
 }

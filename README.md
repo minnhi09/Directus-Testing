@@ -150,11 +150,11 @@ python scripts/k05_failure_triage.py --run <run_id> --out <thư mục>
 python scripts/k05_wp7_replay.py   # gửi lại 67 yêu cầu thăm dò lỗi
 ```
 
-Số liệu và bằng chứng đã lưu nằm trong thư mục [results](results/README.md). Những vấn đề chưa xác minh vẫn giữ trạng thái "chưa kết luận".
+Số liệu và bằng chứng đã lưu nằm trong thư mục [results](results/README.md). Mọi sai lệch trong số liệu đã lưu đều đã được phân loại; ý nghĩa các mã nằm ở tài liệu trong thư mục đó.
 
 ## Kiểm thử cho chính chương trình kiểm thử
 
-Gồm 33 kiểm thử đơn vị, không cần khởi động Directus:
+Gồm 38 kiểm thử đơn vị, không cần khởi động Directus:
 
 ```powershell
 python -m unittest discover -s tests -p "test_*.py"
