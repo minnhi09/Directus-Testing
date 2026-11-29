@@ -62,6 +62,39 @@ class Cause5xxTest(unittest.TestCase):
         self.assertEqual(tri.cause_5xx(f"{BASE}/items/qa_articles?fields=sections.item:headings.title&export=csv", ""), "RC14")
 
 
+    def test_deep_null_is_rc17(self):
+        self.assertEqual(tri.cause_5xx(f"{BASE}/items/qa_categories?filter=%7B%7D&deep=null&offset=1396", ""), "RC17")
+        self.assertEqual(tri.cause_5xx(f"{BASE}/items/qa_categories?deep=%7B%7D", ""), "RC99")
+
+    def test_export_xml_is_rc18_only_after_other_causes(self):
+        self.assertEqual(tri.cause_5xx(f"{BASE}/items/qa_categories?offset=130703069513&export=xml&page=2", ""), "RC18")
+        self.assertEqual(tri.cause_5xx(f"{BASE}/items/qa_categories?aggregate=%7B%22a%22%3A1%7D&export=xml", ""), "RC02")
+        self.assertEqual(tri.cause_5xx(f"{BASE}/items/qa_categories?export=json", ""), "RC99")
+
+
+class AcceptedNegativeDataTest(unittest.TestCase):
+    def cause(self, path, body):
+        return tri.classify("AcceptedNegativeData", 200, f"{BASE}{path}", json.dumps(body))
+
+    def test_non_string_value_for_a_string_field_is_rc19(self):
+        for value in ({"a": 1}, [1], 5, True):
+            self.assertEqual(self.cause("/items/qa_categories", {"name": value}), "RC19", value)
+        self.assertEqual(self.cause("/items/qa_articles/2", {"title": {"a": 1}}), "RC19")
+        self.assertEqual(self.cause("/items/qa_articles", [{"title": "t"}, {"title": 5}]), "RC19")
+
+    def test_patch_with_only_the_id_is_a_false_alarm(self):
+        self.assertEqual(self.cause("/items/qa_articles/37?=71032779", {"id": 37}), "RC11")
+        self.assertEqual(self.cause("/items/qa_categories/872?fields=", {"id": 36}), "RC11")
+
+    def test_anything_else_stays_unclassified(self):
+        self.assertEqual(self.cause("/items/qa_categories/1", {"id": "abc"}), "RC99")
+        self.assertEqual(self.cause("/items/qa_categories/1", {"id": 1, "la": 2}), "RC99")
+        self.assertEqual(self.cause("/items/qa_categories", {"id": 1}), "RC99")
+        self.assertEqual(self.cause("/items/qa_categories", {"name": "x"}), "RC99")
+        self.assertEqual(self.cause("/items/qa_categories", {"name": None}), "RC99")
+        self.assertEqual(self.cause("/auth/login", {"name": 5}), "RC99")
+
+
 class ClassifyTest(unittest.TestCase):
     def test_non_5xx_types(self):
         cases = {
@@ -71,7 +104,7 @@ class ClassifyTest(unittest.TestCase):
             ("UndefinedContentType", 200): "RC08",
             ("JsonSchemaError", 200): "RC09",
             ("RejectedPositiveData", 400): "RC10",
-            ("AcceptedNegativeData", 200): "RC11",
+            ("AcceptedNegativeData", 200): "RC99",
         }
         for (ftype, status), expected in cases.items():
             self.assertEqual(tri.classify(ftype, status, f"{BASE}/x", ""), expected, ftype)
